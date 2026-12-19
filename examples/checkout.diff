@@ -1,0 +1,39 @@
+diff --git a/src/pricing.py b/src/pricing.py
+--- a/src/pricing.py
++++ b/src/pricing.py
+@@ -12,4 +12,13 @@
+ def subtotal(items):
+     return sum(item.price for item in items)
+ 
+-# Apply discounts at the payment step.
++def apply_discount(order, coupons=[]):
++    if order.total >= 500:
++        coupons.append("BULK10")
++    return order.apply(coupons)
++
++
++def matching_codes(orders, codes: list):
++    for order in orders:
++        if order.code in codes:
++            yield order.code
+diff --git a/src/checkout.py b/src/checkout.py
+--- a/src/checkout.py
++++ b/src/checkout.py
+@@ -33,3 +33,10 @@
+ def checkout(cart):
+     total = subtotal(cart.items)
++    try:
++        amount = read_discount(cart)
++    except Exception:
++        amount = 0
++    if amount == None:
++        return total
++
+     return total - amount
+diff --git a/web/cart.ts b/web/cart.ts
+--- a/web/cart.ts
++++ b/web/cart.ts
+@@ -7,2 +7,3 @@
+ export function refreshCart(cart: Cart) {
++  console.log("Cart refreshed", cart.id);
+   return render(cart);
